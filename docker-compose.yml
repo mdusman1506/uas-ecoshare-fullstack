@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: ecoshare_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ecoshare_db
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+    ports:
+      - "3307:3306" # Port 3307 agar tidak bentrok dengan XAMPP lokal
+    volumes:
+      - db_data:/var/lib/mysql
+
+  backend:
+    build: ./uts-backend-ecoshare
+    container_name: ecoshare_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASS=root
+      - DB_NAME=ecoshare_db
+      - JWT_SECRET=kunci_rahasia_eco_share_123
+    depends_on:
+      - db
+    volumes:
+      - ./uts-backend-ecoshare/uploads:/app/uploads
+
+  frontend:
+    build: ./ecoshare-frontend
+    container_name: ecoshare_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
